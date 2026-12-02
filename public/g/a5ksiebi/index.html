@@ -68,7 +68,7 @@
   const $ = id => document.getElementById(id)
   const b64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0))
   const KEY = 'g-a5ksiebi'
-  let key, photos = [], fullCache = {}, cur = -1
+  let key, photos = [], fullCache = {}, cur = -1, credit = ''
 
   async function decrypt(buf) {
     const u = new Uint8Array(buf)
@@ -94,7 +94,8 @@
     photos = m.photos
     document.title = m.title + ' · The WilderRoses'
     $('title').textContent = m.title
-    $('count').textContent = photos.length + ' photos · tap any photo to view full size'
+    credit = m.credit ? 'Photo by ' + m.credit : ''
+    $('count').textContent = (m.credit ? 'Photos by ' + m.credit + ' · ' : '') + photos.length + ' photos · tap any photo to view full size'
     $('gate').hidden = true
     $('gallery').hidden = false
     const grid = $('grid')
@@ -102,7 +103,7 @@
       const btn = document.createElement('button')
       btn.setAttribute('aria-label', 'Photo ' + (i + 1))
       const img = document.createElement('img')
-      img.alt = 'Photo ' + (i + 1)
+      img.alt = 'Photo ' + (i + 1) + (m.credit ? ' by ' + m.credit : '')
       img.onload = () => img.classList.add('on')
       btn.appendChild(img)
       btn.onclick = () => open(i)
@@ -124,7 +125,7 @@
     $('box').classList.add('open')
     $('big').removeAttribute('src')
     $('loading').hidden = false
-    $('pos').textContent = (cur + 1) + ' / ' + photos.length
+    $('pos').textContent = (cur + 1) + ' / ' + photos.length + (credit ? ' · ' + credit : '')
     const url = await full(cur)
     if (want !== cur) return
     $('big').src = url
