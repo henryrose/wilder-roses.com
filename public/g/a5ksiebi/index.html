@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Private gallery · The WilderRoses</title>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .wrap { max-width: 1100px; }
+  .gate { max-width: 340px; margin: 12vh auto 0; text-align: center; display: flex; flex-direction: column; gap: 14px; }
+  .gate h1 { font-size: 26px; }
+  .gate p { margin: 0; color: var(--muted); font-size: 15px; }
+  .pin { font: 600 30px/1 var(--sans); letter-spacing: .5em; text-align: center; padding: 12px 0 12px .5em; width: 100%;
+         border: 1px solid var(--rule); border-radius: 6px; background: #fff; color: var(--ink); }
+  .pin:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .gate button { font: 600 16px var(--sans); padding: 11px; border: 0; border-radius: 6px; background: var(--ink); color: var(--fog); cursor: pointer; }
+  .gate button:disabled { opacity: .5; cursor: default; }
+  .err { color: #a33 !important; min-height: 1.4em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+  @media (min-width: 800px) { .grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; } }
+  .grid button { padding: 0; border: 0; background: var(--rule); aspect-ratio: 3 / 2; cursor: zoom-in; overflow: hidden; border-radius: 2px; }
+  .grid img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .3s; }
+  .grid img.on { opacity: 1; }
+  .box { position: fixed; inset: 0; background: rgba(10,12,14,.96); display: none; align-items: center; justify-content: center; z-index: 10; }
+  .box.open { display: flex; }
+  .box img { max-width: 100vw; max-height: 100vh; object-fit: contain; display: block; }
+  @media (min-width: 800px) { .box img { max-width: 92vw; max-height: 90vh; } }
+  .box .ctl { position: absolute; background: none; border: 0; color: #eee; font: 28px/1 var(--sans); padding: 16px; cursor: pointer; }
+  .box .x { top: 0; right: 0; } .box .prev { left: 0; top: 50%; transform: translateY(-50%); } .box .next { right: 0; top: 50%; transform: translateY(-50%); }
+  .box .bar { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 12px 16px; color: #bbb; font-size: 14px; }
+  .box .bar a { color: #eee; }
+  .loading { color: #bbb; position: absolute; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="wordmark" href="/">The WilderRoses</a></div>
+
+  <form class="gate" id="gate" autocomplete="off">
+    <h1>Private gallery</h1>
+    <p>Enter the 4-digit code to view.</p>
+    <input class="pin" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="4-digit code" autofocus>
+    <button id="go" type="submit">View photos</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+
+  <main id="gallery" hidden>
+    <h1 id="title"></h1>
+    <p class="lede" id="count" style="margin:6px 0 18px"></p>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<div class="box" id="box" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <span class="loading" id="loading">Loading…</span>
+  <img id="big" alt="">
+  <button class="ctl x" id="close" aria-label="Close">✕</button>
+  <button class="ctl prev" id="prev" aria-label="Previous">‹</button>
+  <button class="ctl next" id="next" aria-label="Next">›</button>
+  <div class="bar"><span id="pos"></span><a id="dl" download>Download</a></div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id)
+  const b64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0))
+  const KEY = 'g-a5ksiebi'
+  let key, photos = [], fullCache = {}, cur = -1
+
+  async function decrypt(buf) {
+    const u = new Uint8Array(buf)
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12))
+  }
+  async function blobUrl(path) {
+    const r = await fetch(path)
+    if (!r.ok) throw new Error(r.status)
+    return URL.createObjectURL(new Blob([await decrypt(await r.arrayBuffer())], { type: 'image/jpeg' }))
+  }
+
+  async function unlock(pin) {
+    const meta = await (await fetch('gallery.json', { cache: 'no-cache' })).json()
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey'])
+    key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(meta.salt), iterations: meta.iterations, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
+    const m = JSON.parse(new TextDecoder().decode(await decrypt(b64(meta.manifest)))) // throws on wrong code
+    try { sessionStorage.setItem(KEY, pin) } catch (e) {}
+    show(m)
+  }
+
+  function show(m) {
+    photos = m.photos
+    document.title = m.title + ' · The WilderRoses'
+    $('title').textContent = m.title
+    $('count').textContent = photos.length + ' photos · tap any photo to view full size'
+    $('gate').hidden = true
+    $('gallery').hidden = false
+    const grid = $('grid')
+    photos.forEach((id, i) => {
+      const btn = document.createElement('button')
+      btn.setAttribute('aria-label', 'Photo ' + (i + 1))
+      const img = document.createElement('img')
+      img.alt = 'Photo ' + (i + 1)
+      img.onload = () => img.classList.add('on')
+      btn.appendChild(img)
+      btn.onclick = () => open(i)
+      grid.appendChild(btn)
+    })
+    // decrypt thumbs a few at a time
+    let next = 0
+    const worker = async () => { while (next < photos.length) { const i = next++; try { grid.children[i].firstChild.src = await blobUrl('p/' + photos[i] + 't.bin') } catch (e) {} } }
+    for (let w = 0; w < 4; w++) worker()
+  }
+
+  async function full(i) {
+    if (!fullCache[i]) fullCache[i] = blobUrl('p/' + photos[i] + '.bin')
+    return fullCache[i]
+  }
+  async function open(i) {
+    cur = (i + photos.length) % photos.length
+    const want = cur
+    $('box').classList.add('open')
+    $('big').removeAttribute('src')
+    $('loading').hidden = false
+    $('pos').textContent = (cur + 1) + ' / ' + photos.length
+    const url = await full(cur)
+    if (want !== cur) return
+    $('big').src = url
+    $('loading').hidden = true
+    $('dl').href = url
+    $('dl').download = 'amanda-birthday-' + photos[cur] + '.jpg'
+    if (cur + 1 < photos.length) full(cur + 1)
+  }
+  function close() { $('box').classList.remove('open'); cur = -1 }
+
+  $('close').onclick = close
+  $('prev').onclick = () => open(cur - 1)
+  $('next').onclick = () => open(cur + 1)
+  $('box').addEventListener('click', e => { if (e.target === $('box')) close() })
+  document.addEventListener('keydown', e => {
+    if (cur < 0) return
+    if (e.key === 'Escape') close()
+    if (e.key === 'ArrowLeft') open(cur - 1)
+    if (e.key === 'ArrowRight') open(cur + 1)
+  })
+  let tx = null
+  $('box').addEventListener('touchstart', e => { tx = e.touches[0].clientX }, { passive: true })
+  $('box').addEventListener('touchend', e => {
+    if (tx === null) return
+    const dx = e.changedTouches[0].clientX - tx; tx = null
+    if (Math.abs(dx) > 50) open(cur + (dx < 0 ? 1 : -1))
+  })
+
+  $('pin').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4)
+    $('err').textContent = ''
+    if (e.target.value.length === 4) $('gate').requestSubmit()
+  })
+  $('gate').addEventListener('submit', async e => {
+    e.preventDefault()
+    const pin = $('pin').value
+    if (pin.length !== 4) { $('err').textContent = 'The code is 4 digits.'; return }
+    $('go').disabled = true; $('go').textContent = 'Unlocking…'
+    try { await unlock(pin) }
+    catch (err) { $('err').textContent = "That code didn't work. Try again."; $('pin').value = ''; $('pin').focus() }
+    $('go').disabled = false; $('go').textContent = 'View photos'
+  })
+
+  let saved = null
+  try { saved = sessionStorage.getItem(KEY) } catch (e) {}
+  if (saved) unlock(saved).catch(() => { try { sessionStorage.removeItem(KEY) } catch (e) {} })
+})()
+</script>
+</body>
+</html>
