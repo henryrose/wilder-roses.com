@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D3P7RP8K70"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-D3P7RP8K70');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sixteen Tacks off the Waterfront · The WilderRoses</title>
+<meta name="description" content="A December hour reaching back and forth off the Port Townsend waterfront: the track replayed, with boat speed, every tack and gybe, and the fastest and slowest moments.">
+<meta property="og:title" content="Sixteen Tacks off the Waterfront">
+<meta property="og:description" content="A December hour reaching back and forth off the Port Townsend waterfront, replayed from my watch's GPS.">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/site.css">
+<style>
+  body { font-size: 17px; line-height: 1.55; }
+  .container { max-width: var(--measure); margin: 0 auto; padding: 22px 20px 24px; }
+  @media (min-width: 800px) { .container { padding: 40px 20px 48px; } }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 10px; font-size: 14px; }
+  header.article-head { margin: 20px 0 20px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .kicker, .byline { font-size: 13px; color: var(--muted); margin: 0; }
+  h1 { font: 600 28px/1.15 var(--serif); letter-spacing: -.01em; text-wrap: pretty; margin: 0; }
+  @media (min-width: 800px) { h1 { font-size: 36px; } }
+  h2 { font: 600 21px/1.2 var(--serif); margin: 2rem 0 .5rem; }
+  p { margin: 0 0 1.1rem; text-wrap: pretty; }
+  ul { margin: 0 0 1.1rem; padding-left: 22px; }
+  li { margin-bottom: .35rem; }
+  .signoff { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-style: italic; color: var(--muted); }
+  footer { margin-top: 2rem; border-top: 1px solid var(--ink); padding-top: 12px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1.5rem 0; }
+  .stat { background: var(--rule); border-radius: 4px; padding: .7rem .8rem; }
+  .stat b { display: block; font: 600 1.45rem/1.1 var(--serif); color: var(--ink); }
+  .stat span { font-size: .8rem; color: var(--muted); }
+  .stat.hi { background: var(--ink); }
+  .stat.hi b { color: #fff; }
+  .stat.hi span { color: #c9d2d4; }
+
+  /* map + trace */
+  .track { margin: 1.75rem -20px; }
+  @media (min-width: 800px) { .track { margin: 2rem 0; } }
+  .map { height: 460px; background: var(--rule); z-index: 0; }
+  @media (min-width: 800px) { .map { border-radius: 3px; } }
+  .leaflet-container { font-family: var(--sans); }
+  .soft-tiles { filter: grayscale(1) contrast(.9) brightness(1.08); }
+  .leaflet-tooltip.map-note { font: 12px/1.3 var(--sans); color: var(--ink); border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.18); padding: 4px 7px; }
+  .leaflet-tooltip.map-tip { font: 13px/1.3 var(--sans); color: var(--ink); }
+  .boat { background: none; border: 0; }
+  .boat svg { display: block; transform-origin: 50% 50%; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+  .hud { background: rgba(255,255,255,.95); border-radius: 10px; padding: .5rem .7rem .55rem; box-shadow: 0 1px 4px rgba(0,0,0,.18); color: var(--ink); min-width: 132px; }
+  .hud-spd { display: flex; align-items: baseline; gap: .25rem; }
+  .hud-spd b { font: 600 34px/1 var(--serif); font-variant-numeric: tabular-nums; }
+  .hud-spd span { font-size: 13px; color: var(--muted); }
+  .hud-time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .hud-count { display: flex; flex-direction: column; gap: 1px; margin-top: .4rem; padding-top: .35rem; border-top: 1px solid var(--rule); font-size: 12.5px; }
+  .hud-count b { font-variant-numeric: tabular-nums; }
+  .hud-count i, .key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; }
+  .k-tack { background: #fff; box-shadow: inset 0 0 0 2px #1e2b30; }
+  .k-gybe { background: #d9622b; }
+  .wind { display: flex; align-items: center; gap: .4rem; background: rgba(255,255,255,.92); border-radius: 8px; padding: .3rem .55rem .3rem .4rem; box-shadow: 0 1px 4px rgba(0,0,0,.18); font-size: 12px; line-height: 1.2; color: var(--ink); }
+  .wind small { color: var(--muted); font-size: 11px; }
+  .player { display: flex; align-items: center; gap: .5rem; padding: .7rem 20px 0; }
+  @media (min-width: 800px) { .player { padding: .7rem 0 0; } }
+  .player button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; cursor: pointer; display: grid; place-items: center; flex: none; }
+  .player .restart { background: var(--rule); color: var(--ink); font-size: 16px; }
+  .player label { font-size: 13px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+  @media (max-width: 420px) { .player .scale i { flex-basis: 70px; } }
+  .player select { font: 13px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 4px; padding: 2px 4px; }
+  .trace-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding: .9rem 20px 0; }
+  @media (min-width: 800px) { .trace-head { padding: .9rem 0 0; } }
+  .trace-head h3 { margin: 0; font: 600 1.05rem/1.2 var(--serif); }
+  .key { display: flex; gap: .9rem; font-size: 12.5px; color: var(--ink); }
+  .key .k-gyline { width: 2px; height: 11px; border-radius: 0; background: #d9622b; }
+  .key .k-tkline { width: 2px; height: 11px; border-radius: 0; background: rgba(30,43,48,.3); }
+  #sail-chart { padding: 0 20px; touch-action: none; cursor: ew-resize; }
+  @media (min-width: 800px) { #sail-chart { padding: 0; } }
+  #sail-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  #sail-chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  #sail-chart .ax { font: 11.5px var(--sans); fill: var(--muted); }
+  #sail-chart .dl { font: 600 11.5px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--fog); stroke-width: 3px; }
+  .scale { display: flex; align-items: center; gap: .6rem; font-size: .8rem; color: var(--muted); }
+  .scale i { flex: 0 0 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #86b6ef, #3987e5, #1c5cab, #0d366b); }
+  .track .cap { font-size: .9rem; color: var(--muted); line-height: 1.5; margin: .6rem 0 0; padding: 0 20px; }
+  @media (min-width: 800px) { .track .cap { padding: 0; } }
+  details.how { font-size: .92rem; color: var(--muted); margin: 1.5rem 0; }
+  details.how summary { cursor: pointer; color: var(--ink); }
+  details.how ul { margin-top: .6rem; }
+  @media (max-width: 600px) {
+    .map { height: 380px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .hud { min-width: 0; padding: .4rem .55rem; }
+    .hud-spd b { font-size: 26px; }
+  }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</head>
+<body>
+<div class="container">
+  <div class="top"><a href="/writing/">&larr; Writing</a><a href="/">The WilderRoses</a></div>
+
+  <header class="article-head">
+    <p class="kicker">Sailing &middot; December 2026</p>
+    <h1>Sixteen Tacks off the Waterfront</h1>
+    <p class="byline">By Henry Rose</p>
+  </header>
+
+  <main>
+    <p>Saturday, December 5. I pushed off from Boat Haven a little after eleven and spent just under an hour reaching back and forth off the Port Townsend waterfront, between the harbor and the ferry dock. No course, no race, no plan beyond going fast, turning around, and going fast again.</p>
+    <p>My watch logged a GPS fix every second or so. Here's the whole sail, replayed a minute a second, with my speed at every moment and a running count of the turns.</p>
+
+    <div class="stats">
+      <div class="stat"><b>53 min</b><span>on the water</span></div>
+      <div class="stat"><b>5.0 nm</b><span>sailed</span></div>
+      <div class="stat"><b>5.7 kt</b><span>average speed</span></div>
+      <div class="stat hi"><b>8.7 kt</b><span>top speed, 11:17 AM</span></div>
+      <div class="stat hi"><b>0.1 kt</b><span>slowest, 11:48 AM</span></div>
+      <div class="stat"><b>16</b><span>tacks</span></div>
+      <div class="stat"><b>1</b><span>gybe</span></div>
+      <div class="stat"><b>SE</b><span>wind (from the track)</span></div>
+    </div>
+
+    <figure class="track" id="sail-figure">
+      <div id="sail-map" class="map" role="img" aria-label="Map of the GPS track off the Port Townsend waterfront, coloured by speed, with an animated boat"></div>
+      <div class="player">
+        <button type="button" id="sail-play" aria-label="Play replay">&#9654;</button>
+        <button type="button" id="sail-restart" class="restart" aria-label="Restart replay">&#8634;</button>
+        <div class="scale">Slower <i></i> Faster</div>
+        <label>Replay <select id="sail-rate" aria-label="Replay speed">
+          <option value="30">30&times;</option>
+          <option value="60" selected>60&times;</option>
+          <option value="120">120&times;</option>
+        </select></label>
+      </div>
+      <div class="trace-head">
+        <h3>Boat speed</h3>
+        <div class="key"><span><i class="k-tkline"></i>Tack</span><span><i class="k-gyline"></i>Gybe</span></div>
+      </div>
+      <div id="sail-chart"></div>
+      <p class="cap">The track from my watch, coloured by speed. The replay squeezes 53 minutes into under a minute; drag along the speed trace to scrub to any moment. White dots on the map are tacks, orange is the gybe.</p>
+    </figure>
+
+    <h2>Back and forth</h2>
+    <p>The wind was out of the southeast, which put the waterfront on a beam reach in both directions: northeast toward the ferry dock, southwest back toward the harbor. That's the fastest point of sail, and it shows in the colours: almost all of the dark blue is on those long reaching legs, at a steady 6 to 7 knots.</p>
+    <p>Every turn at the end of a leg went through the wind, so the count comes out lopsided: sixteen tacks and one lonely gybe. The tacks bunch up in the second half, when the legs got shorter and I was turning around every minute or so between 11:38 and 11:46. Around 11:16 there's a messy triple (tack, tack back, tack again) where the speed trace drops to about a knot, and a minute later came the fastest stretch of the day.</p>
+
+    <h2>Fastest and slowest</h2>
+    <p><strong>Top speed: 8.7 knots</strong> at 11:17, on a southwest-bound reach back toward the harbor. That's a 10-second average; the best single few-second burst was 9.5 knots.</p>
+    <p><strong>Slowest: 0.1 knots</strong> at 11:48. I went from 6.3 knots to a dead stop in a few seconds, then drifted for close to a minute before getting going again. You can see it as the cliff in the speed trace. Right after that, the one gybe, and then a run home to the harbor.</p>
+
+    <details class="how">
+      <summary>How the numbers were worked out</summary>
+      <ul>
+        <li><strong>Speed</strong> is computed from the watch's GPS positions, averaged over 10 seconds to smooth out GPS jitter. The time on the water runs from leaving the dock (11:04) to getting back (11:57); the dock time before and after is left out.</li>
+        <li><strong>Wind direction</strong> wasn't recorded, so it's inferred from the track: the direction I sailed slowest toward, and the axis my speeds are most symmetrical about, both come out at about 128&deg; (southeast).</li>
+        <li><strong>Tacks and gybes</strong>: a turn counts as a tack when the bow crosses that wind direction and as a gybe when the stern does, provided I was sailing on each side for at least 12 seconds and the turn was at least 80&deg; (45&deg; for a gybe). That filters out wobbles and the fiddly bit getting out of the marina.</li>
+        <li><strong>Slowest speed</strong> ignores the first and last 90 seconds, when I was at or next to the dock.</li>
+      </ul>
+    </details>
+
+    <p class="signoff">— Henry</p>
+  </main>
+
+  <footer>
+    <a href="/writing/">&larr; All writing</a>
+    <span>Port Townsend, WA</span>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="track.js"></script>
+<script src="viz.js"></script>
+
+<!-- View-count analytics (GoatCounter, cookie-free) -->
+<script data-goatcounter="https://henryrose.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
