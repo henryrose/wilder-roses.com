@@ -102,15 +102,19 @@
     var spdEl = hb.querySelector('.hud-spd b'), timeEl = hb.querySelector('.hud-time');
     var nTack = hb.querySelector('.n-tack'), nGybe = hb.querySelector('.n-gybe');
 
-    // Wind, inferred from the track, bottom left.
+    // Wind measured at the Northwest Maritime Center station, bottom left; follows the replay.
+    var W = S.windObs || [];
     var wind = L.control({ position: 'bottomleft' });
     wind.onAdd = function () {
       var d = L.DomUtil.create('div', 'wind');
-      d.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" style="transform:rotate(' + S.wind + 'deg)"><path d="M12 3v15M6 12l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '<span>Wind from the SE<br><small>inferred from the track</small></span>';
+      d.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v15M6 12l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '<span>Wind <b class="w-spd"></b><br><small>NW Maritime Center station</small></span>';
       return d;
     };
     wind.addTo(map);
+    var windSvg = wind.getContainer().querySelector('svg'), windTxt = wind.getContainer().querySelector('.w-spd');
+    var COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+    function windAt(t) { var o = W[0]; for (var j = 0; j < W.length && W[j][0] <= t; j++) o = W[j]; return o; }
 
     listeners.push(function (t) {
       var p = at(t);
@@ -131,6 +135,11 @@
         else if (!on && map.hasLayer(lay)) map.removeLayer(lay);
       });
       nTack.textContent = nt; nGybe.textContent = ng;
+      var w = windAt(t);
+      if (w) {
+        windSvg.style.transform = 'rotate(' + w[1] + 'deg)';
+        windTxt.textContent = COMPASS[Math.round(w[1] / 22.5) % 16] + ' ' + w[2] + ' kt, gusts ' + w[3];
+      }
     });
   })();
 

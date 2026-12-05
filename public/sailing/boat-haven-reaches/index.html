@@ -112,7 +112,7 @@
 
   <main>
     <p>Saturday, December 5. I pushed off from Boat Haven a little after eleven and spent just under an hour reaching back and forth off the Port Townsend waterfront, between the harbor and the ferry dock. No course, no race, no plan beyond going fast, turning around, and going fast again.</p>
-    <p>My watch logged a GPS fix every second or so. Here's the whole sail, replayed a minute a second, with my speed at every moment and a running count of the turns.</p>
+    <p>My watch logged a GPS fix every second or so. Here's the whole sail, replayed a minute a second, with my speed at every moment, a running count of the turns, and the wind as the Northwest Maritime Center measured it.</p>
 
     <div class="stats">
       <div class="stat"><b>53 min</b><span>on the water</span></div>
@@ -122,7 +122,7 @@
       <div class="stat hi"><b>0.1 kt</b><span>slowest, 11:48 AM</span></div>
       <div class="stat"><b>16</b><span>tacks</span></div>
       <div class="stat"><b>1</b><span>gybe</span></div>
-      <div class="stat"><b>SE</b><span>wind (from the track)</span></div>
+      <div class="stat"><b>ESE 17 kt</b><span>wind, gusts to 23</span></div>
     </div>
 
     <figure class="track" id="sail-figure">
@@ -146,7 +146,7 @@
     </figure>
 
     <h2>Back and forth</h2>
-    <p>The wind was out of the southeast, which put the waterfront on a beam reach in both directions: northeast toward the ferry dock, southwest back toward the harbor. That's the fastest point of sail, and it shows in the colours: almost all of the dark blue is on those long reaching legs, at a steady 6 to 7 knots.</p>
+    <p>The weather station at the Northwest Maritime Center had the wind out of the east-southeast (about 110&deg;) at 15 to 18 knots the whole time I was out, gusting to 23. That put the waterfront on a reach in both directions: northeast toward the ferry dock, southwest back toward the harbor. That's the fastest point of sail, and it shows in the colours: almost all of the dark blue is on those long reaching legs, at a steady 6 to 7 knots.</p>
     <p>Every turn at the end of a leg went through the wind, so the count comes out lopsided: sixteen tacks and one lonely gybe. The tacks bunch up in the second half, when the legs got shorter and I was turning around every minute or so between 11:38 and 11:46. Around 11:16 there's a messy triple (tack, tack back, tack again) where the speed trace drops to about a knot, and a minute later came the fastest stretch of the day.</p>
 
     <h2>Fastest and slowest</h2>
@@ -157,8 +157,8 @@
       <summary>How the numbers were worked out</summary>
       <ul>
         <li><strong>Speed</strong> is computed from the watch's GPS positions, averaged over 10 seconds to smooth out GPS jitter. The time on the water runs from leaving the dock (11:04) to getting back (11:57); the dock time before and after is left out.</li>
-        <li><strong>Wind direction</strong> wasn't recorded, so it's inferred from the track: the direction I sailed slowest toward, and the axis my speeds are most symmetrical about, both come out at about 128&deg; (southeast).</li>
-        <li><strong>Tacks and gybes</strong>: a turn counts as a tack when the bow crosses that wind direction and as a gybe when the stern does, provided I was sailing on each side for at least 12 seconds and the turn was at least 80&deg; (45&deg; for a gybe). That filters out wobbles and the fiddly bit getting out of the marina.</li>
+        <li><strong>Wind</strong> comes from the Northwest Maritime Center's weather station at Point Hudson (Weather Underground <a href="https://www.wunderground.com/dashboard/pws/KWAPORTT71/table/2026-12-5/2026-12-5/daily">KWAPORTT71</a>), which reports every five minutes; its mph are converted to knots. It sits about a kilometre northeast of where I was sailing. During the sail it read 105&ndash;115&deg;. The track agrees: the direction I sailed slowest toward, and the axis my speeds are most symmetrical about, come out at about 128&deg;.</li>
+        <li><strong>Tacks and gybes</strong>: a turn counts as a tack when the bow crosses the measured wind direction (110&deg;) and as a gybe when the stern does, provided I was sailing on each side for at least 12 seconds and the turn was at least 80&deg; (45&deg; for a gybe). That filters out wobbles and the fiddly bit getting out of the marina. The count comes out the same (16 and 1) for any wind direction from 100&deg; to 128&deg;.</li>
         <li><strong>Slowest speed</strong> ignores the first and last 90 seconds, when I was at or next to the dock.</li>
       </ul>
     </details>
